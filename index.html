@@ -134,14 +134,14 @@ body.menu.scrolled #bCloseMap{opacity:1;visibility:visible;transform:none;transi
 #bar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* map markers */
-.wp{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--route);cursor:grab}
-.wp::before{content:"";position:absolute;inset:-7px}
+.wp{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--route);cursor:grab}
+.wp::before{content:"";position:absolute;inset:-8px}
 .wp.s{background:#3aac09;border-color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .wp.e{background:#f6002e;border-color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .km{background:#121212;color:#fff;font:500 12px/16px "DM Mono",monospace;min-width:16px;height:16px;border-radius:2px;text-align:center;padding:0 3px;pointer-events:none}
 body.dark .km{background:#fff;color:#121212}
 .maplibregl-marker{will-change:transform}
-.hv{width:12px;height:12px;border-radius:50%;background:var(--route);border:2px solid #fff;pointer-events:none}
+.hv{width:16px;height:16px;border-radius:50%;background:var(--route);border:2px solid #fff;pointer-events:none}
 
 .wp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @media(pointer:coarse){.wp::before{inset:-12px}}
@@ -167,6 +167,16 @@ body.dark #ctx button{color:#ff8a80}
 .st{flex:none}
 .st .t{color:var(--mute);display:block;white-space:nowrap;font-size:16px;line-height:19px}
 .st b{display:block;font:500 24px/32px "DM Mono",monospace;white-space:nowrap}
+/* undo / clear: always visible, top left of the map */
+#topTools{position:absolute;z-index:5;left:16px;top:16px;height:40px;box-sizing:border-box;padding:0 4px;background:var(--bg);border:1px solid var(--line);border-radius:24px;display:flex;align-items:center;gap:2px;transition:opacity .25s ease,visibility 0s}
+#topTools button{position:relative;width:36px;height:32px;border:0;border-radius:16px;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;touch-action:manipulation;transition:background .12s}
+#topTools button:not(:disabled):hover{background:var(--hover)}
+#topTools button:disabled{opacity:.35;cursor:default}
+#topTools svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#topTools button::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 14px);transform:translate(-50%,-6px);background:var(--ink);color:var(--bg);font:500 12px/16px Inter,system-ui,sans-serif;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .14s ease,transform .14s ease;z-index:10}
+#topTools button:hover::after,#topTools button:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+body.menu.scrolled #topTools{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s linear .25s} /* the close-menu button takes this corner */
+
 .pace{display:flex;align-items:center;gap:8px;height:36px}
 .pace i{font:400 24px/32px Inter,sans-serif;color:var(--mute);font-style:normal}
 .pf{width:calc(2ch + 20px);height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:500 24px "DM Mono",monospace;text-align:center;padding:0}
@@ -207,6 +217,11 @@ body.ne #elev{height:0}
  /* panel: full width, bigger tap targets for the text links in the header */
  .hd .xc{padding:12px 8px!important;margin:-12px -8px}
  #bCloseMap{width:44px;height:44px;left:12px;top:12px}
+ #topTools{left:12px;top:12px;height:52px;padding:0 4px;border-radius:26px;box-shadow:0 2px 12px rgba(12,12,13,.14)}
+ #topTools button{width:44px;height:44px;border-radius:22px;-webkit-tap-highlight-color:transparent}
+ #topTools button::after{display:none}
+ #topTools svg{width:22px;height:22px}
+ #topTools button:not(:disabled):active{background:var(--hover)}
 
  /* icon toolbar: full-width bar, 48px touch targets, 24px icons, no hover tooltips */
  #bar{left:12px;right:auto;bottom:12px;height:56px;padding:0 6px;justify-content:flex-start;border-radius:28px;box-shadow:0 2px 12px rgba(12,12,13,.14)}
@@ -366,6 +381,7 @@ body.lv #pgS .gr{display:flex;flex-direction:column;gap:0}
  <div id="map"></div>
  <div id="msg" role="status"></div>
  <button id="bCloseMap" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <div id="topTools" role="group" aria-label="Route edit"><button id="bUndo" type="button" data-tip="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="bClear" type="button" data-tip="Clear" aria-label="Clear route"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></button></div>
  <div id="zoomCtl" role="group" aria-label="Zoom"><button id="bZin" type="button" aria-label="Zoom in" data-tip="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="bZout" type="button" aria-label="Zoom out" data-tip="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
  
  <div id="dBig"><span id="dBigN">0.0</span><button id="dBigU" type="button" title="Switch between km and miles">km</button></div>
@@ -373,8 +389,6 @@ body.lv #pgS .gr{display:flex;flex-direction:column;gap:0}
   <button id="bMenu" data-tip="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M9.5 4v16M5.8 8.5h1.4M5.8 11.5h1.4"/></svg></button>
   <button id="bMe" class="more" data-tip="Find me" aria-label="Find me"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>
   <button id="bEl" class="more" data-tip="Elevation" aria-label="Elevation"><svg viewBox="0 0 24 24"><path d="M2.5 19.5l6-10 4 6 3-4.5 6 8.5z"/></svg></button>
-  <button id="bUndo" class="more" data-tip="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
-  <button id="bClear" class="more" data-tip="Clear" aria-label="Clear route"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></button>
   <button id="bRev" class="more" data-tip="Reverse" aria-label="Reverse route"><svg viewBox="0 0 24 24"><path d="M3 7h18M18 4l3 3-3 3M21 17H3M6 14l-3 3 3 3"/></svg></button>
   <button id="bSnap" class="more" data-tip="Free-form" aria-label="Free-form drawing" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="16" width="4" height="4"/><rect x="16" y="4" width="4" height="4"/><path d="M8 16l8-8"/></svg></button>
   <button id="bMore" aria-label="Show more tools" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -509,13 +523,13 @@ function addLayers(){ // runs after every style load, including theme switches
  if(!map.hasImage('arrow'))map.addImage('arrow',arrowImage(),{pixelRatio:2});
  if(!map.getSource('route'))map.addSource('route',{type:'geojson',data:geo()});
  if(!map.getSource('sel'))map.addSource('sel',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
- map.addLayer({id:'route-sel',type:'line',source:'sel',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':ROUTE_COLOR,'line-width':S.style==='toner'?14:10,'line-opacity':.35}});
- map.addLayer({id:'route-line',type:'line',source:'route',filter:['!=',['get','fm'],1],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':ROUTE_COLOR,'line-width':S.style==='toner'?6:3,'line-opacity':.6}});
- map.addLayer({id:'route-dash',type:'line',source:'route',filter:['==',['get','fm'],1],layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':ROUTE_COLOR,'line-width':S.style==='toner'?6:3,'line-opacity':.6,'line-dasharray':[2,1.5]}});
+ map.addLayer({id:'route-sel',type:'line',source:'sel',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':ROUTE_COLOR,'line-width':S.style==='toner'?16:12,'line-opacity':.35}});
+ map.addLayer({id:'route-line',type:'line',source:'route',filter:['!=',['get','fm'],1],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':ROUTE_COLOR,'line-width':S.style==='toner'?8:5,'line-opacity':.9}});
+ map.addLayer({id:'route-dash',type:'line',source:'route',filter:['==',['get','fm'],1],layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':ROUTE_COLOR,'line-width':S.style==='toner'?8:5,'line-opacity':.9,'line-dasharray':[2,1.5]}});
  setSel();
  map.addLayer({id:'route-hit',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#000','line-width':18,'line-opacity':0}});
  if(!map.getSource('hover'))map.addSource('hover',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
- map.addLayer({id:'route-hover',type:'circle',source:'hover',paint:{'circle-radius':6,'circle-color':'#fff','circle-stroke-color':ROUTE_COLOR,'circle-stroke-width':2.5}});
+ map.addLayer({id:'route-hover',type:'circle',source:'hover',paint:{'circle-radius':8,'circle-color':'#fff','circle-stroke-color':ROUTE_COLOR,'circle-stroke-width':2.5}});
  map.addLayer({id:'route-arrows',type:'symbol',source:'route',layout:{'symbol-placement':'line','symbol-spacing':ROUTE_ARROW==='pill'?130:120,'icon-image':'arrow','icon-size':ROUTE_ARROW==='pill'?1:1.15,'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-rotation-alignment':'map','icon-keep-upright':false}});
 }
 map.on('style.load',addLayers);
