@@ -612,18 +612,30 @@ async function route(a,b){
  try{
   const r=await fetch(`${RT[S.sp]}${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`);
   if(!r.ok)throw 0;const j=await r.json();if(j.code!=='Ok'||!j.routes[0])throw 0;
-  const c=j.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]);c[0]=a;c[c.length-1]=b;return c;
+  const c=j.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]),w=j.waypoints;
+  if(w&&w[0]&&w[1]){c[0]=[w[0].location[1],w[0].location[0]];c[c.length-1]=[w[1].location[1],w[1].location[0]]} // ends sit on the path, not on the raw click
+  return c;
  }catch(e){toast('No path found there. Drew a straight line instead.');return fm()}
+}
+const isSnapped=sg=>sg&&sg[0]&&sg[0].length<3; // free-form segments carry a third value
+async function snapPoint(p){ // nearest spot on a path or road for a lone point
+ if(!S.snap)return p;
+ try{const r=await fetch(`${RT[S.sp].replace('/route/v1/','/nearest/v1/')}${p[1]},${p[0]}?number=1`);if(!r.ok)throw 0;const j=await r.json();
+  const l=j.waypoints&&j.waypoints[0]&&j.waypoints[0].location;return l?[l[1],l[0]]:p}catch(e){return p}
 }
 async function addPoint(p,fromHome){
  pushHist();
  if(!S.wps.length&&S.home&&!fromHome)S.wps.push(S.home.slice()); // a new route starts at the saved start position
- if(S.wps.length){const last=S.wps[S.wps.length-1];S.wps.push(p);S.segs.push(await route(last,p))}else S.wps.push(p);
+ if(S.wps.length){
+  const li=S.wps.length-1,last=S.wps[li];S.wps.push(p);const k=S.wps.length-1;
+  const sg=await route(last,p);S.segs.push(sg);
+  if(isSnapped(sg)){S.wps[k]=sg[sg.length-1].slice(0,2);if(li===0)S.wps[0]=sg[0].slice(0,2)}
+ }else S.wps.push(await snapPoint(p));
  refresh();
 }
 async function rerouteAround(i){
- if(i>0)S.segs[i-1]=await route(S.wps[i-1],S.wps[i]);
- if(i<S.wps.length-1)S.segs[i]=await route(S.wps[i],S.wps[i+1]);
+ if(i>0){const sg=await route(S.wps[i-1],S.wps[i]);S.segs[i-1]=sg;if(isSnapped(sg))S.wps[i]=sg[sg.length-1].slice(0,2)}
+ if(i<S.wps.length-1){const sg=await route(S.wps[i],S.wps[i+1]);S.segs[i]=sg;if(i===0&&isSnapped(sg))S.wps[0]=sg[0].slice(0,2)}
  refresh();
 }
 
